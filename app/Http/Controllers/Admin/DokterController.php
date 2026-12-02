@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Poli;
 use App\Models\User;
 use App\Services\ExcelExportService;
+use App\Services\PdfExportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -100,19 +101,44 @@ class DokterController extends Controller
 
     public function export()
     {
+        [$headers, $rows] = $this->exportPayload();
+
+        return ExcelExportService::download('data_dokter_' . date('Ymd_His'), $headers, $rows);
+    }
+
+    public function exportPdf()
+    {
+        [$headers, $rows] = $this->exportPayload();
+
+        return PdfExportService::download(
+            'data_dokter_' . date('Ymd_His'),
+            'Laporan Data Dokter Poliklinik',
+            $headers,
+            $rows,
+            'landscape'
+        );
+    }
+
+    /**
+     * Build shared tabular headers and rows for doctor exports.
+     *
+     * @return array{0: array<int, string>, 1: array<int, array<int, mixed>>}
+     */
+    private function exportPayload(): array
+    {
         $dokters = User::where('role', 'dokter')->with('poli')->get();
 
         $headers = ['No', 'Nama Dokter', 'Alamat', 'No. KTP', 'No. HP', 'Poliklinik', 'Email'];
         $rows = $dokters->map(fn ($d, $i) => [
             $i + 1,
             $d->nama,
-            $d->alamat,
-            $d->no_ktp,
-            $d->no_hp,
+            $d->alamat ?? '-',
+            $d->no_ktp ?? '-',
+            $d->no_hp ?? '-',
             $d->poli->nama_poli ?? '-',
             $d->email,
         ])->all();
 
-        return ExcelExportService::download('data_dokter_' . date('Ymd_His'), $headers, $rows);
+        return [$headers, $rows];
     }
 }

@@ -22,7 +22,7 @@ class ExcelExportService
                 // Set headers
                 $colIndex = 1;
                 foreach ($headers as $header) {
-                    $sheet->setCellValueByColumnAndRow($colIndex, 1, $header);
+                    $sheet->setCellValue([$colIndex, 1], $header);
                     $colIndex++;
                 }
 
@@ -34,7 +34,7 @@ class ExcelExportService
                 foreach ($rows as $row) {
                     $colIndex = 1;
                     foreach ($row as $cell) {
-                        $sheet->setCellValueByColumnAndRow($colIndex, $rowIndex, $cell);
+                        $sheet->setCellValue([$colIndex, $rowIndex], $cell);
                         $colIndex++;
                     }
                     $rowIndex++;

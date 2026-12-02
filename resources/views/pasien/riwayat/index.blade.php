@@ -49,14 +49,14 @@
                                         Dr. {{ $dokter->nama ?? '-' }}
                                     </td>
                                     <td class="px-6 py-4 text-xs whitespace-nowrap">
-                                        <span class="font-semibold block whitespace-nowrap">{{ $jadwal->hari ?? '-' }}</span>
+                                        <span class="font-semibold block whitespace-nowrap">{{ $jadwal->hari ?? '-' }} ({{ $r->created_at?->format('d/m/Y') ?? '-' }})</span>
                                         <span class="text-base-content/60 whitespace-nowrap">{{ date('H:i', strtotime($jadwal->jam_mulai)) }} - {{ date('H:i', strtotime($jadwal->jam_selesai)) }} WIB</span>
                                     </td>
                                     <td class="px-6 py-4 text-xs max-w-xs text-base-content/70">
                                         {{ $r->keluhan }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <x-badge.status :status="$periksa || $r->status_periksa === 'selesai' ? 'selesai' : 'menunggu'" />
+                                        <x-badge.status :status="$periksa ? 'selesai' : ($r->status_periksa ?? 'menunggu')" />
                                     </td>
                                     <td class="px-6 py-4 text-right whitespace-nowrap">
                                         @if($periksa || $r->status_periksa === 'selesai')

@@ -11,6 +11,10 @@
                 <i class="fas fa-file-excel"></i>
                 Export Excel
             </a>
+            <a href="{{ route('obat.export-pdf') }}" class="btn bg-rose-600 hover:bg-rose-700 text-white border-none rounded-xl px-4 gap-2 shadow-sm">
+                <i class="fas fa-file-pdf"></i>
+                Export PDF
+            </a>
             <a href="{{ route('obat.create') }}" class="btn btn-primary rounded-xl px-5 gap-2 shadow-sm">
                 <i class="fas fa-plus"></i>
                 Tambah Obat

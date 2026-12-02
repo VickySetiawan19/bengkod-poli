@@ -11,6 +11,10 @@
                 <i class="fas fa-file-excel text-sm"></i>
                 Export Excel
             </a>
+            <a href="{{ route('pasien.export-pdf') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition shadow-sm">
+                <i class="fas fa-file-pdf text-sm"></i>
+                Export PDF
+            </a>
             <a href="{{ route('pasien.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5
                       bg-primary hover:bg-primary/90
                       text-white text-sm font-semibold

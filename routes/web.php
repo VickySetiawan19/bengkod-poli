@@ -61,8 +61,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     // Exports (Defined before resource routes to avoid route collisions)
     Route::get('dokter/export', [DokterController::class, 'export'])->name('dokter.export');
+    Route::get('dokter/export-pdf', [DokterController::class, 'exportPdf'])->name('dokter.export-pdf');
     Route::get('pasien/export', [PasienController::class, 'export'])->name('pasien.export');
+    Route::get('pasien/export-pdf', [PasienController::class, 'exportPdf'])->name('pasien.export-pdf');
     Route::get('obat/export', [ObatController::class, 'export'])->name('obat.export');
+    Route::get('obat/export-pdf', [ObatController::class, 'exportPdf'])->name('obat.export-pdf');
 
     Route::resource('polis', AdminPoliController::class);
     Route::resource('dokter', DokterController::class);

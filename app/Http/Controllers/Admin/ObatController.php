@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Obat;
 use App\Services\ExcelExportService;
+use App\Services\PdfExportService;
 use Illuminate\Http\Request;
 
 class ObatController extends Controller
@@ -120,6 +121,33 @@ class ObatController extends Controller
      */
     public function export()
     {
+        [$headers, $rows] = $this->exportPayload(false);
+
+        return ExcelExportService::download('data_obat_' . date('Ymd_His'), $headers, $rows);
+    }
+
+    /**
+     * Export medicine data including stock and price to PDF.
+     */
+    public function exportPdf()
+    {
+        [$headers, $rows] = $this->exportPayload(true);
+
+        return PdfExportService::download(
+            'data_obat_' . date('Ymd_His'),
+            'Laporan Data Obat & Stok Farmasi',
+            $headers,
+            $rows
+        );
+    }
+
+    /**
+     * Build shared tabular headers and rows for medicine exports.
+     *
+     * @return array{0: array<int, string>, 1: array<int, array<int, mixed>>}
+     */
+    private function exportPayload(bool $formatCurrency): array
+    {
         $obats = Obat::all();
 
         $headers = ['No', 'Nama Obat', 'Kemasan', 'Harga (Rp)', 'Stok'];
@@ -127,10 +155,10 @@ class ObatController extends Controller
             $i + 1,
             $o->nama_obat,
             $o->kemasan ?? '-',
-            $o->harga,
+            $formatCurrency ? 'Rp ' . number_format($o->harga, 0, ',', '.') : $o->harga,
             $o->stok ?? 0,
         ])->all();
 
-        return ExcelExportService::download('data_obat_' . date('Ymd_His'), $headers, $rows);
+        return [$headers, $rows];
     }
 }

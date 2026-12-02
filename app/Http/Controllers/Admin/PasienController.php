@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ExcelExportService;
+use App\Services\PdfExportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -92,6 +93,31 @@ class PasienController extends Controller
 
     public function export()
     {
+        [$headers, $rows] = $this->exportPayload();
+
+        return ExcelExportService::download('data_pasien_' . date('Ymd_His'), $headers, $rows);
+    }
+
+    public function exportPdf()
+    {
+        [$headers, $rows] = $this->exportPayload();
+
+        return PdfExportService::download(
+            'data_pasien_' . date('Ymd_His'),
+            'Laporan Data Pasien Poliklinik',
+            $headers,
+            $rows,
+            'landscape'
+        );
+    }
+
+    /**
+     * Build shared tabular headers and rows for patient exports.
+     *
+     * @return array{0: array<int, string>, 1: array<int, array<int, mixed>>}
+     */
+    private function exportPayload(): array
+    {
         $pasiens = User::where('role', 'pasien')->get();
 
         $headers = ['No', 'Nama Pasien', 'No. RM', 'Alamat', 'No. KTP', 'No. HP', 'Email'];
@@ -99,12 +125,12 @@ class PasienController extends Controller
             $i + 1,
             $p->nama,
             $p->no_rm ?? '-',
-            $p->alamat,
-            $p->no_ktp,
-            $p->no_hp,
+            $p->alamat ?? '-',
+            $p->no_ktp ?? '-',
+            $p->no_hp ?? '-',
             $p->email,
         ])->all();
 
-        return ExcelExportService::download('data_pasien_' . date('Ymd_His'), $headers, $rows);
+        return [$headers, $rows];
     }
 }
